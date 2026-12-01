@@ -28,7 +28,9 @@ hai jo ghar par chalta hai (`replyBot.js`), bas runner GitHub ka hai. Server ki 
 
 ## Teen cheezein jo galat ho sakti hain
 
-- **Dono jagah ek saath mat chalao.** Ghar ka pm2 aur ye workflow dono live honge to ek hi
+- **Dono jagah ek saath mat chalao.** (1 Dec 2026: ghar wala cron ab `poster-settings.json`
+  ke `"replyBot": false` se BAND hai, to ye workflow akela chal sakta hai. On karna ho to wahi
+  flag `true` karna hai — par tab ye workflow disable karo.) Ghar ka pm2 aur ye workflow dono live honge to ek hi
   bande ko do baar reply ja sakta hai (dono ka timing alag hai), aur 24 Nov 2026 ka Instagram
   spam block isi dohraav se aaya tha. Ek waqt par EK.
 - **Naye reel ka rule pehle daalo.** `replyBot.js` ke `RULES` me us reel ka keyword aur uski
@@ -44,3 +46,22 @@ hai jo ghar par chalta hai (`replyBot.js`), bas runner GitHub ka hai. Server ki 
 - `--loose` aur `audit` nahi chalte (jaan-boojh ke — upar dekho).
 - `editor-replies.json` record nahi banta. Zarurat bhi nahi: "dobara reply nahi" wala check
   Instagram se hota hai (`already` set, replyBot.js), state file se nahi.
+
+## 1 Dec 2026 ka fix — do baar reply ki wajah
+
+30 Nov se 1 Dec tak @aivnora ke HAR reply do baar gaye: 39 jode, 5-77 second ke faasle pe,
+bilkul same text. Ghar ke pm2 log me ek hi send tha — doosra is runner se gaya tha, kyunki
+dono saath chal rahe the. 39 duplicates delete kar diye gaye.
+
+`replyBot.js` me do fix lage hain aur ye file pehle se un fix ke saath hai:
+
+1. **`alreadyRepliedNow()`** — POST se THEEK PEHLE Instagram se poochta hai ki hamara reply us
+   comment ke neeche pehle se hai ya nahi. Yahan ye sabse zaroori hai: is runner par
+   `editor-replies.json` nahi banta, to ab tak ek hi bachav tha — run ke SHURU me banaya gaya
+   `already` set. Pehla POST us ke 40s baad hota hai aur andar ka loop har 2 minute me naya
+   pass chalata hai, to pichhle pass ka reply agle pass ko dikhta hi nahi tha aur dobara chala
+   jata tha. Ek extra read call per reply, bas.
+2. **Zinda pid ka lock kabhi stale nahi.** 15-minute wala steal hat gaya; ek run 500 reply tak
+   chalta hai, to heartbeat ka ek miss do process ko saath chala deta tha.
+
+File badalne ka tarika wahi hai: ghar ki `replyBot.js` yahan copy karo aur repo me upload karo.
