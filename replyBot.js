@@ -68,17 +68,95 @@ const MEDIA_TO_SCAN = 10;      // kitni recent posts dekhni hain
 const RULES = {
   aivnora: [
     {
-      // ep05 — GAME (Khel Party: 11-game Android app, Claude Code se). Rule 27 Nov 2026 ko
+      // ep05 — INDIA (animated history documentaries, Claude Code se). 1 Dec 2026.
+      // Reel ki apni awaaz 70.86s par kehti hai "aur comment mein INDIA likho", isliye
+      // keyword INDIA hai aur koi dusra shabd nahi — log wahi likhte hain jo unhone suna.
+      //
+      // ** `strict: true` YAHAN CHHOD DENA MANA HAI. ** Baaki rules me ye ek ehtiyaat hai,
+      // is rule me ye ZAROORAT hai: "india" desh ka naam hai aur AIVNORA ke comments me
+      // har doosre din apne aap aata hai — "love from India", "proud Indian", "India 🇮🇳".
+      // `strongMatch` media NAHI dekhta aur 5+ letter ke keyword par within1 lagata hai, to
+      // bina `strict` ke pichhli 10 me se KISI BHI post par "india" likhne wale ko kit ka
+      // reply chala jata. `strict` dono baatein maangta hai — comment ep05 ki post par ho
+      // AUR chhoti maang ho (<=3 shabd, koi "?" nahi) — yaani akela "India" / "India please".
+      keyword: "india",
+      strict: true,
+      // OWNER KA FAISLA (1 Dec 2026): sirf keyword + `also` ki list + SAARE emoji. `openPost`
+      // JAAN-BOOJH KE NAHI hai — usne "Hi", "bhai", "Wow amazing work" par bhi kit bhej di
+      // thi, aur owner ne list dekh ke kaha "itne hi jana chahiye aur saare emoji par".
+      // Emoji-only wale `openPost` se nahi, alag EMOJI_MODE se jate hain, jo cron me
+      // `--emoji` se pehle se ON hai (index.js:1295) aur media dekhta hai — to ep05 ki id
+      // bharne tak wo bhi chup hai. ** `openPost: true` yahan dobara na jode. **
+      // `media` JAAN-BOOJH KE KHAALI hai: id post karne ke baad hi milti hai, aur `strict`
+      // ke saath khaali media ka matlab hai ye rule tab tak POORI TARAH chup hai. Ye theek
+      // hai — "india" ke liye chup rehna hi safe default hai (dekho upar ki wajah).
+      // ** ep05 post karte hi us reel ki id yahan daalni hai, warna 23 Nov wala ep02 dohra
+      // jayega: 292 log keyword likh ke 4 ghante intezaar karte rahe. **
+      // 1 Dec 2026 15:04 IST: reel live ho gayi, id yahan aa gayi — ab poora rule zinda hai.
+      media: ["18019474994991559"],   // ep05 / cover "ep. 05" — instagram.com/reel/DgZqoUGpc-X/
+      // Devanagari me likhne wale. "भारत" bhi isliye hai ki keyword ka MATLAB likh dena
+      // aam hai (ep02 par log "Kahaniyan" likh rahe the, "Kahani" nahi).
+      extra: [/इंडिया/, /इण्डिया/, /भारत/],
+      // `phrases` = 2-3 shabd ka seedha maang. PHRASE_DEFAULT ko yahan POORA dobara likhna
+      // padta hai (rule.phrases usey replace karta hai, jodta nahi), aur ismein PDF/INDIA
+      // wale jumle jode gaye hain: reel ki awaaz khud 68.98s par "PDF chahiye to follow
+      // karo" kehti hai, to log "pdf chahiye" hi likhenge, akela "pdf" nahi.
+      phrases: [
+        "link please", "please link", "link plz", "link pls", "link do", "link dedo", "link bhejo",
+        "link send", "send link", "send the link", "share link", "drop link", "drop the link",
+        "link chahiye", "link kaha", "link kahan", "need link", "want link", "give link",
+        "give me", "give me link", "give me the link", "kit please", "kit do", "kit chahiye",
+        "send kit", "kit bhejo", "setup please", "setup bhejo", "guide please",
+        "pdf chahiye", "pdf please", "pdf do", "pdf dedo", "pdf bhejo", "pdf plz", "pdf pls",
+        "send pdf", "send the pdf", "share pdf", "need pdf", "want pdf", "give pdf",
+        "pdf chaiye", "pdf chahie", "mujhe pdf", "pdf kaha", "pdf kahan",
+        "india pdf", "pdf india", "india kit", "india link", "india please", "india bhejo",
+        "setup chahiye", "guide chahiye", "prompt chahiye", "prompts chahiye",
+      ],
+      // ALSO_DEFAULT ko dobara likhna padta hai — `rule.also` usey replace karta hai, jodta
+      // nahi, aur RULES us const se PEHLE define hota hai to spread bhi nahi kar sakte.
+      // Ye sab `genericMatch` se chalte hain, jo media dekhta hai — khaali media tak chup.
+      also: ["setup", "kit", "guide", "link", "prompt", "prompts", "skill", "skills",
+             "pdf", "documentary", "documentaries", "doc", "docs", "history",
+             "indi", "indai", "inida", "indian", "idnia"],
+      // Har variant me teen sach hone CHAHIYE: bio link (URL kabhi nahi — comment me
+      // clickable nahi hota), shabd INDIA (hub ka search isi se chalega), aur "free".
+      //
+      // ** DM ka zikr KABHI nahi. ** Ye is reel par khaas dhyan dene ki baat hai: reel ki
+      // awaaz 72.52s par khud kehti hai "main tumko DM mein PDF ka link bhej dunga", par
+      // token me instagram_manage_messages hai hi nahi — bot DM bhej hi nahi sakta. Jo wada
+      // video me hai wo bot pura nahi kar sakta, isliye reply bio link par bhejta hai.
+      //
+      // ** Site par ep05 ka page abhi BANA NAHI hai. ** Reply "search INDIA" kehta hai, to
+      // post se pehle AIVNORA/SITE/build.js ke KITS me `india` daalna hai (en + hi dono),
+      // warna bio link par dhoondhne ko kuch nahi milega aur reply jhooth ho jayega.
+      reply: [
+        (u) => `@${u} it's live 🙌 tap the link in my bio and search INDIA — the full documentary setup and prompts, free.`,
+        (u) => `@${u} it's live 🙌 the link in my bio has it — search INDIA for the whole documentary setup and prompts, free.`,
+        (u) => `@${u} yours is ready 🙌 open the link in my bio and search INDIA — full setup plus every prompt, free.`,
+        (u) => `@${u} here you go 🙌 link in my bio, then search INDIA — the complete documentary workflow, free.`,
+        (u) => `@${u} ready for you 🙌 link in my bio, search INDIA — the full setup and all the prompts, free.`,
+        (u) => `@${u} the link in my bio has your kit 🙌 search INDIA — documentary setup and prompts, free.`,
+        (u) => `@${u} done 🙌 the kit is on my bio link — search INDIA and the full setup plus prompts are yours, free.`,
+        (u) => `@${u} link in my bio 🙌 search INDIA there — the whole documentary setup and every prompt, free.`,
+        (u) => `@${u} free for you 🙌 tap the link in my bio, search INDIA, and the full setup with prompts is there.`,
+        (u) => `@${u} go to the link in my bio and search INDIA 🙌 the complete documentary setup and prompts, free.`,
+        (u) => `@${u} you'll find it on my bio link 🙌 search INDIA — full documentary setup plus all the prompts, free.`,
+        (u) => `@${u} the whole kit is free 🙌 link in my bio, search INDIA — documentary setup and every prompt.`,
+      ],
+    },
+    {
+      // ep04 — GAME (Khel Party: 11-game Android app, Claude Code se). Rule 27 Nov 2026 ko
       // POST SE PEHLE daala gaya — 23 Nov ko ep02 bina rule ke gaya tha aur 292 log keyword
       // likh ke baithe rahe. Reel ke cover par badge "ep. 04" hai (published episode ki
-      // ginti), par repo me folder ep05 hai.
+      // ginti), par repo me folder ep4-game hai.
       //
       // **`media` KHAALI HAI — post karte hi us reel ki id yahan daalni hai.**
       // Tab tak poora rule inert hai, aur yahi chahiye: `strict: true` ke saath strongMatch
       // bhi media dekhta hai (ruleFor, line ~352), aur `openPost`/`also`/`extra` to pehle se
       // media-gated hain. Id padte hi sab zinda ho jata hai.
       //
-      // `strict` KYUN — "game" ek AAM shabd hai, bilkul ep04 ke "claude" jaisa: "nice game
+      // `strict` KYUN — "game" ek AAM shabd hai, bilkul ep03 ke "claude" jaisa: "nice game
       // bro", "game kaunsa hai", "game dekha" is account par roz aayenge. strict ka matlab:
       // comment CHHOTA ho (3 shabd tak, bina "?") AUR USI reel par ho.
       //
@@ -97,7 +175,7 @@ const RULES = {
       // bio link par dhoondhne ko kuch nahi milega.
       keyword: "game",
       strict: true,
-      media: ["18092033753278350"],   // ep05 reel, 27 Nov 2026 14:49 IST — instagram.com/reel/DgPVt0yJWVi/
+      media: ["18092033753278350"],   // ep04 reel, 27 Nov 2026 14:49 IST — instagram.com/reel/DgPVt0yJWVi/
       // Devanagari + game wale EMOJI (owner, 27 Nov 2026: "sare emojis bhi dal dena game se
       // related"). `extra` strongMatch me hai, aur `strict` ki wajah se ye bhi SIRF is reel
       // par chalta hai — kisi aur post par 🎮 likhne se kuch nahi jayega.
@@ -122,8 +200,8 @@ const RULES = {
         "setup", "code", "app", "aap", "apk", "flutter", "android",
         "ludo", "carrom", "chess", "banao", "chahiye", "chaiye", "send",
       ],
-      // owner, 27 Nov 2026 — ep04 wala hi faisla yahan bhi: is post par aaya koi bhi
-      // comment ep05 ka jawab paata hai, keyword poora na ho ya galat ho to bhi. Ye SIRF
+      // owner, 27 Nov 2026 — ep03 wala hi faisla yahan bhi: is post par aaya koi bhi
+      // comment ep04 ka jawab paata hai, keyword poora na ho ya galat ho to bhi. Ye SIRF
       // is post par chalta hai (media-gated), to kisi doosri reel ki kit nahi ja sakti.
       // Sirf-emoji aur sawaal ("?") phir bhi bahar hain — wajah upar likhi hai.
       openPost: true,
@@ -146,7 +224,7 @@ const RULES = {
       ],
     },
     {
-      // ep04 — PLUGINS (5 Claude Code plugins, 26 Nov 2026). Rule reel POST HONE SE PEHLE daala
+      // ep03 — PLUGINS (5 Claude Code plugins, 26 Nov 2026). Rule reel POST HONE SE PEHLE daala
       // gaya hai — 23 Nov ko ep02 bina rule ke gaya tha aur 292 log keyword likh ke baithe rahe.
       //
       // `media` abhi khaali hai: id post karne ke baad hi milti hai. Khaali hone se LIKHA HUA
@@ -169,7 +247,7 @@ const RULES = {
       // sab zinda hain. Isse pehle khaali thi aur 11 log ("Claude" x5) chhoot gaye the.
       media: ["18015828647768626"],
       // OWNER KA FAISLA (27 Nov 2026): "ep4 pr claude ya plugin ya kuch bhi jaye bhej dena".
-      // Is post par aaya KOI BHI comment ep04 ka jawab paata hai — keyword poora na ho,
+      // Is post par aaya KOI BHI comment ep03 ka jawab paata hai — keyword poora na ho,
       // galat ho, ya sirf "Hi" ho, farak nahi padta. Ye SIRF is post par chalta hai
       // (media-gated), to kisi doosri reel ki kit galti se nahi ja sakti.
       // Do cheezein phir bhi bahar hain, aur jaan-boojh ke: sirf-emoji wale comment
@@ -413,10 +491,10 @@ const EMOJI_ONLY = /^[^\p{L}\p{N}]*$/u;
 let EMOJI_MODE = false;
 let LOOSE_MODE = false;
 
-/** `strict` rule ka keyword ek AAM shabd hai (ep04 ka "claude" — is account pe wo din bhar
+/** `strict` rule ka keyword ek AAM shabd hai (ep03 ka "claude" — is account pe wo din bhar
  *  comments me aata hai: "claude code is fire"). Aisa rule tabhi chalta hai jab comment CHHOTA
  *  ho (3 shabd tak, bina sawaal ke) AUR usi reel par ho. Bina iske "Claude code is great" wale
- *  ko kit chali jaati, aur ep01/ep02 ke "claude" comments par bhi ep04 ka jawab chala jaata —
+ *  ko kit chali jaati, aur ep01/ep02 ke "claude" comments par bhi ep03 ka jawab chala jaata —
  *  kyunki strongMatch media nahi dekhta. */
 const shortAsk = (t) => {
   const s = String(t || "");
@@ -1039,4 +1117,4 @@ if (require.main === module) {
   }).catch((e) => { console.error("  " + e.message); process.exit(1); });
 }
 
-module.exports = { recentComments, postReply, RULES, ruleFor, replyText, auditBucket };
+module.exports = { recentComments, postReply, RULES, ruleFor, replyText, auditBucket, alreadyRepliedNow };
