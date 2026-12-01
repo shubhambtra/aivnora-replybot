@@ -515,7 +515,12 @@ function takeLock() {
       writeLock();
       return null;
     }
-    if (Date.now() - new Date(old.at).getTime() < LOCK_STALE_MS) return old;
+    // 1 Dec 2026: pid ZINDA hai to lock KABHI nahi churaya jata. Pehle 15 minute baad
+    // stale maan liya jata tha — par ab ek run 500 reply tak chal sakta hai (ghanton), aur
+    // heartbeat ka ek bhi miss do process ko saath chala deta tha. Mara hua lock upar wala
+    // `alive()` check pehle hi hata deta hai, to stale-steal ki zarurat hi nahi bachti.
+    return old;
+    // eslint-disable-next-line no-unreachable
     console.log(`  (purana lock mila, pid ${old.pid}, ${old.at} — stale maan ke hata diya)`);
   } catch { /* lock nahi hai, ya kharab hai */ }
   writeLock();
@@ -605,6 +610,26 @@ async function recentComments(brand) {
 }
 
 /** Comment ke neeche reply post karta hai. */
+// POST se THEEK PEHLE dobara poocho (1 Dec 2026).
+//
+// 30 Nov se 1 Dec ke beech HAR reply do baar gaya (39 jode, 5-77s ke faasle pe). pm2 log me
+// ek hi send dikha aur state file me ek hi entry — matlab DOOSRA process bhi wahi queue chala
+// raha tha (pm2 ke bahar haath se chala hua run; uska log kahin nahi aaya). Run ke SHURU me
+// kiya gaya `already` check us waqt tak purana ho chuka hota hai: pehla POST 40s baad hota
+// hai aur aakhri ghanton baad. Isliye ab har comment par, bhejne se ek pal pehle, Instagram
+// se poocha jata hai ki hamara reply pehle se neeche hai ya nahi. Ek extra read call per
+// reply — quota ke saamne kuch bhi nahi, aur ye dohraav ko har surat me rokta hai (do process
+// ho, lock chori ho, ya state file clobber ho jaye).
+async function alreadyRepliedNow(brand, commentId, selfHandle) {
+  try {
+    const t = token(brand);
+    const j = await api(`${GRAPH}/${commentId}/replies?fields=id,username&limit=50&access_token=${t}`);
+    return (j.data || []).some((r) => (r.username || "").toLowerCase() === selfHandle);
+  } catch {
+    return false;                  // read fail hua to reply rokna nahi — bas dohraav ka risk
+  }
+}
+
 async function postReply(brand, commentId, message) {
   const t = token(brand);
   const r = await fetch(`${GRAPH}/${commentId}/replies`, {
@@ -905,6 +930,17 @@ async function run({ brand, live, only, max, gap, emoji, loose, own }) {
       continue;
     }
     try {
+      if (await alreadyRepliedNow(brand, c.id, selfHandle)) {
+        console.log(`  ⏭  @${c.username} ko reply pehle se hai (abhi dekha) — chhod diya`);
+        state.replied[c.id] = {
+          username: c.username, keyword: rule.keyword,
+          repliedAt: new Date().toISOString(), replyId: null,
+          comment: String(c.text || "").replace(/s+/g, " ").trim().slice(0, 300),
+          reply: "(pehle se tha, skip)",
+        };
+        saveState(state);
+        continue;
+      }
       const id = await postReply(brand, c.id, msg);
       state.replied[c.id] = {
         username: c.username,
