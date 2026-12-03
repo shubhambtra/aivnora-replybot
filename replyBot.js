@@ -68,6 +68,69 @@ const MEDIA_TO_SCAN = 10;      // kitni recent posts dekhni hain
 const RULES = {
   aivnora: [
     {
+      // ep06 — SKILL (youtube-agent-skill: 11 free MIT Claude skills jo poora YouTube channel
+      // chalati hain). Reel 3 Dec 2026 14:30 UTC ko live hui — instagram.com/reel/DgfWOA9pVPf/.
+      // Repo ka folder ep06-skills hai (3 Dec ko ep07-skills se badla gaya), kyunki Instagram aur
+      // YouTube dono par ye episode 06 hai aur cover ka badge bhi "ep. 06" kehta hai.
+      //
+      // Reel ki apni CTA: "Comment me likho SKILL aur follow karo @aivnora" — isliye keyword
+      // SKILL hai aur log theek wahi likh rahe hain (pehle 14 comment me se 14 ne sirf "Skill").
+      //
+      // `strict: true` — "skill" AIVNORA ke comments me apne aap aata hai ("great skill",
+      // "nice skills bro"), aur baaki rules ki `also` list me bhi ye shabd pehle se hai. strict
+      // dono maangta hai: comment ep06 ki post par ho AUR chhoti maang ho (<=3 shabd, koi "?"
+      // nahi) — yaani akela "Skill" / "Skill please".
+      keyword: "skill",
+      strict: true,
+      media: ["18141574952509123"],   // ep06 / cover "ep. 06" — instagram.com/reel/DgfWOA9pVPf/
+      // Devanagari me likhne wale, aur keyword ka MATLAB likh dene wale (ep02 par log "Kahaniyan"
+      // likh rahe the, "Kahani" nahi).
+      extra: [/स्किल/, /स्किल्स/, /यूट्यूब/],
+      // PHRASE_DEFAULT ko POORA dobara likhna padta hai — `rule.phrases` usey replace karta hai,
+      // jodta nahi. Ismein SKILL/REPO wale jumle jode gaye hain.
+      phrases: [
+        "link please", "please link", "link plz", "link pls", "link do", "link dedo", "link bhejo",
+        "link send", "send link", "send the link", "share link", "drop link", "drop the link",
+        "link chahiye", "link kaha", "link kahan", "need link", "want link", "give link",
+        "give me", "give me link", "give me the link", "kit please", "kit do", "kit chahiye",
+        "send kit", "kit bhejo", "setup please", "setup bhejo", "guide please",
+        "skill chahiye", "skill please", "skill do", "skill dedo", "skill bhejo", "skill plz",
+        "skills chahiye", "skills please", "skills do", "skills bhejo", "send skill",
+        "send skills", "share skill", "need skill", "want skill", "give skill", "give skills",
+        "skill link", "skills link", "skill kit", "skill setup", "repo link", "repo chahiye",
+        "github link", "github chahiye", "all skills", "saari skills", "sab skills",
+        "setup chahiye", "guide chahiye", "prompt chahiye", "prompts chahiye",
+      ],
+      // ALSO_DEFAULT ko bhi dobara likhna padta hai (`rule.also` replace karta hai, jodta nahi,
+      // aur RULES us const se PEHLE define hota hai to spread bhi nahi chalega). Ye sab
+      // genericMatch se chalte hain, jo media dekhta hai — yaani sirf ep06 ki post par.
+      // Spelling ki galtiyan jaan-boojh ke: "skill" chhota shabd hai, log jaldi me tod dete hain.
+      also: ["setup", "kit", "guide", "link", "prompt", "prompts", "skill", "skills",
+             "repo", "repos", "github", "git", "youtube", "yt", "agent", "agents",
+             "skil", "skils", "sklil", "skiil", "skll", "sill", "skillz", "skiller"],
+      // Har variant me teen sach hone CHAHIYE: bio link (URL kabhi nahi — comment me clickable
+      // nahi hota), shabd SKILL (hub ka search isi se chalega), aur "free".
+      //
+      // ** DM ka zikr KABHI nahi — token me instagram_manage_messages hai hi nahi. **
+      //
+      // Site par ep06 ka page 3 Dec 2026 ko LIVE kar diya gaya: aivnora.web.app/skill.html
+      // (hi/skill.html bhi), hub par keyword SKILL / SKILLS. Yaani "search SKILL" ab sach hai.
+      reply: [
+        (u) => `@${u} it's live 🙌 tap the link in my bio and search SKILL — all 11 Claude skills with the 2-minute install, free.`,
+        (u) => `@${u} it's live 🙌 the link in my bio has it — search SKILL for all 11 YouTube skills and the setup, free.`,
+        (u) => `@${u} yours is ready 🙌 open the link in my bio and search SKILL — every one of the 11 plus how to install them, free.`,
+        (u) => `@${u} here you go 🙌 link in my bio, then search SKILL — the repo and all 11 skills, free.`,
+        (u) => `@${u} ready for you 🙌 link in my bio, search SKILL — all 11 skills and the 2-minute install, free.`,
+        (u) => `@${u} the link in my bio has your kit 🙌 search SKILL — 11 Claude skills for a YouTube channel, free.`,
+        (u) => `@${u} done 🙌 it's on my bio link — search SKILL and all 11 skills plus the setup are yours, free.`,
+        (u) => `@${u} link in my bio 🙌 search SKILL there — the repo, the 11 skills and the install steps, free.`,
+        (u) => `@${u} free for you 🙌 tap the link in my bio, search SKILL, and all 11 skills are there with the setup.`,
+        (u) => `@${u} go to the link in my bio and search SKILL 🙌 all 11 Claude skills, MIT, free.`,
+        (u) => `@${u} you'll find it on my bio link 🙌 search SKILL — 11 skills that run a YouTube channel, free.`,
+        (u) => `@${u} the whole thing is free 🙌 link in my bio, search SKILL — 11 Claude skills and the 2-minute install.`,
+      ],
+    },
+    {
       // ep05 — INDIA (animated history documentaries, Claude Code se). 1 Dec 2026.
       // Reel ki apni awaaz 70.86s par kehti hai "aur comment mein INDIA likho", isliye
       // keyword INDIA hai aur koi dusra shabd nahi — log wahi likhte hain jo unhone suna.
