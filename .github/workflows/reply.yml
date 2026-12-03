@@ -1,20 +1,36 @@
 name: reply-bot
 
-# 3 Dec 2026 — `workflow_run` chain HATA DI GAYI.
+# 3 Dec 2026, doosra pass — asli bimari `schedule` hi hai.
 #
-# Pehle do workflow (reply-bot / reply-bot-b) ek doosre ko `workflow_run` se
-# chalate the aur har run 350 minute ka loop tha. GitHub us chain ki depth cap
-# karta hai, to 2 Dec 15:36 UTC par chain toot gayi aur bot POORE 24 GHANTE chup
-# raha — 73 log reply ke intezaar me reh gaye. Schedule bhi nahi chala kyunki
-# 6-ghante lamba run `concurrency` group pakde baitha tha.
+# Subah chain hata ke `*/10` cron lagaya gaya. File theek thi, workflow active
+# tha, cron sahi likha tha — phir bhi 2 ghante 45 minute me GitHub ne **ek bhi**
+# scheduled run fire nahi kiya (naapa gaya: 06:39 UTC ke baad sirf do
+# workflow_dispatch). GitHub scheduled workflow ki koi guarantee nahi deta aur
+# load me inhe chhod deta hai; `*/10` jaisa high-frequency cron sabse pehle
+# chhoota hai kyunki wo hamesha 00/10/20 wale sabse bheed wale minute maangta hai.
 #
-# Ab: ek hi workflow, har 10 min ka cron, ~9 min ka chhota loop. Koi chain nahi,
-# to tootne ka sawaal nahi. Ek tick GitHub drop kar de to agla tick cover kar
-# leta hai. `concurrency` do tick ko overlap nahi karne deta.
+# To ab fix do taraf se hai, aur dono muft hain (repo public hai = unlimited minutes):
+#
+# 1. CRON OFFSET — 4,19,34,49. Ghante ke bheed wale minute (00/15/30/45) chhod
+#    diye, jahan poori duniya ka cron ek saath khada hota hai.
+#
+# 2. LAMBA LOOP — ek run ab ~50 minute chalta hai, 9 nahi. Yahi asli bachaav
+#    hai: pehle ek tick drop hone ka matlab tha 10 minute ka poora chhed; ab
+#    ghante ke 4 tick me se KOI EK bhi lag jaye to bot ~50 minute zinda rehta
+#    hai. Drop hona ab mayne nahi rakhta.
+#
+# `concurrency` + `cancel-in-progress: false` do run ko overlap nahi karne deta.
+# Chalu run ke doran aaya tick khud GitHub cancel kar deta hai — wo cancel log me
+# dikhega, ghabrane ki baat nahi, kaam wala run chal raha hota hai.
+#
+# Pakka-pakka chahiye to `schedule` ka bharosa bhi hata sakte hain: ek PAT
+# secret (DISPATCH_PAT, Actions: write) daal do aur run khatam hote hi khud
+# agla run dispatch kar lega. GITHUB_TOKEN se ye nahi hota — GitHub uske
+# trigger kiye event se naya run chalne hi nahi deta.
 on:
   workflow_dispatch:
   schedule:
-    - cron: "*/10 * * * *"
+    - cron: "4,19,34,49 * * * *"
 
 concurrency:
   group: reply-bot
@@ -23,21 +39,21 @@ concurrency:
 jobs:
   reply:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 55
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: "20"
       - run: npm install --omit=dev --no-audit --no-fund
-      - name: Reply to comments (9 min loop)
+      - name: Reply to comments (50 min loop)
         env:
           IG_AIVNORA_ACCESS_TOKEN: ${{ secrets.IG_AIVNORA_ACCESS_TOKEN }}
           IG_AIVNORA_BUSINESS_ID: ${{ secrets.IG_AIVNORA_BUSINESS_ID }}
         run: |
-          END=$(( $(date +%s) + 9*60 ))
+          END=$(( $(date +%s) + 50*60 ))
           while [ "$(date +%s)" -lt "$END" ]; do
-            node replyBot.js --live --emoji || echo 'pass failed, agle tick par try hoga'
+            node replyBot.js --live --emoji || echo 'ye pass fail hua, agle pass par try hoga'
             [ "$(date +%s)" -lt "$END" ] && sleep 120
           done
           echo done
