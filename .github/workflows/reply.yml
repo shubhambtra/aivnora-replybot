@@ -1,1 +1,43 @@
-{"name":"reply-bot","on":{"workflow_dispatch":null,"schedule":[{"cron":"*/10 * * * *"}],"workflow_run":{"workflows":["reply-bot-b"],"types":["completed"]}},"concurrency":{"group":"reply-bot","cancel-in-progress":false},"jobs":{"reply":{"runs-on":"ubuntu-latest","timeout-minutes":355,"steps":[{"uses":"actions/checkout@v4"},{"uses":"actions/setup-node@v4","with":{"node-version":"20"}},{"run":"npm install --omit=dev --no-audit --no-fund"},{"name":"Reply to comments (350 min loop)","env":{"IG_AIVNORA_ACCESS_TOKEN":"${{ secrets.IG_AIVNORA_ACCESS_TOKEN }}","IG_AIVNORA_BUSINESS_ID":"${{ secrets.IG_AIVNORA_BUSINESS_ID }}"},"run":"END=$(( $(date +%s) + 350*60 )); while [ \"$(date +%s)\" -lt \"$END\" ]; do node replyBot.js --live --emoji || echo 'pass failed, agle pass me try hoga'; [ \"$(date +%s)\" -lt \"$END\" ] && sleep 120; done; echo done"}]}}}
+name: reply-bot
+
+# 3 Dec 2026 — `workflow_run` chain HATA DI GAYI.
+#
+# Pehle do workflow (reply-bot / reply-bot-b) ek doosre ko `workflow_run` se
+# chalate the aur har run 350 minute ka loop tha. GitHub us chain ki depth cap
+# karta hai, to 2 Dec 15:36 UTC par chain toot gayi aur bot POORE 24 GHANTE chup
+# raha — 73 log reply ke intezaar me reh gaye. Schedule bhi nahi chala kyunki
+# 6-ghante lamba run `concurrency` group pakde baitha tha.
+#
+# Ab: ek hi workflow, har 10 min ka cron, ~9 min ka chhota loop. Koi chain nahi,
+# to tootne ka sawaal nahi. Ek tick GitHub drop kar de to agla tick cover kar
+# leta hai. `concurrency` do tick ko overlap nahi karne deta.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "*/10 * * * *"
+
+concurrency:
+  group: reply-bot
+  cancel-in-progress: false
+
+jobs:
+  reply:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - run: npm install --omit=dev --no-audit --no-fund
+      - name: Reply to comments (9 min loop)
+        env:
+          IG_AIVNORA_ACCESS_TOKEN: ${{ secrets.IG_AIVNORA_ACCESS_TOKEN }}
+          IG_AIVNORA_BUSINESS_ID: ${{ secrets.IG_AIVNORA_BUSINESS_ID }}
+        run: |
+          END=$(( $(date +%s) + 9*60 ))
+          while [ "$(date +%s)" -lt "$END" ]; do
+            node replyBot.js --live --emoji || echo 'pass failed, agle tick par try hoga'
+            [ "$(date +%s)" -lt "$END" ] && sleep 120
+          done
+          echo done
