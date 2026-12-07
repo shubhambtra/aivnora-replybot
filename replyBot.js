@@ -131,6 +131,87 @@ const RULES = {
       ],
     },
     {
+      // ep07 — REPO (8 free open-source GitHub repos jo paid AI tools ki jagah lete hain).
+      // Rule 3 Dec 2026 ko POST SE PEHLE daala gaya, jaise ep04/ep05 me kiya tha — 23 Nov
+      // ko ep02 bina rule ke gaya tha aur 292 log keyword likh ke 4 ghante intezaar karte
+      // rahe, kyunki bot unhe dekh hi nahi raha tha.
+      //
+      // `strict: true` — "repo" aur "github" developer ke comments me apne aap aate hain
+      // ("nice repo", "github pe daalo"), to bina strict ke pichhli 10 me se KISI BHI post
+      // par ye shabd likhne wale ko kit chali jati. strict dono maangta hai: comment ep07
+      // ki post par ho AUR chhoti maang ho (<=3 shabd, koi "?" nahi).
+      keyword: "repo",
+      strict: true,
+      // `media` JAAN-BOOJH KE KHAALI hai — id post karne ke baad hi milti hai, aur strict +
+      // khaali media ka matlab hai ye rule tab tak POORI TARAH chup hai (emoji mode bhi,
+      // kyunki wo bhi media dekhta hai). Safe default.
+      //
+      // ** ep07 post karte hi us reel ki id yahan daalni hai. ** Bhoolne par har run me
+      // "DHYAN DO" box chhapega (emptyMediaWarning), to ye chup-chaap nahi reh sakta.
+      media: ["18149812501572443"],   // ep07 / cover "ep. 07" — instagram.com/reel/Dgo9Lf9J70L/ (7 Dec 2026 13:34 IST)
+      // `openPost: true` yahan NA jode — ep05 par usne "Hi" / "Wow amazing work" par bhi
+      // kit bhej di thi aur owner ne list dekh ke kaha "itne hi jana chahiye".
+      //
+      // Devanagari: keyword ka MATLAB likh dena aam hai (ep02 par log "Kahaniyan" likh rahe
+      // the, "Kahani" nahi), isliye "रेपो" ke saath "ओपन सोर्स" bhi.
+      extra: [/रेपो/, /रिपो/, /ओपन सोर्स/, /गिटहब/],
+      // PHRASE_DEFAULT ko POORA dobara likhna padta hai — rule.phrases usey replace karta
+      // hai, jodta nahi. Ismein REPO wale jumle jode gaye hain.
+      phrases: [
+        "link please", "please link", "link plz", "link pls", "link do", "link dedo", "link bhejo",
+        "link send", "send link", "send the link", "share link", "drop link", "drop the link",
+        "link chahiye", "link kaha", "link kahan", "need link", "want link", "give link",
+        "give me", "give me link", "give me the link", "kit please", "kit do", "kit chahiye",
+        "send kit", "kit bhejo", "setup please", "setup bhejo", "guide please",
+        "repo chahiye", "repo please", "repo do", "repo dedo", "repo bhejo", "repo plz",
+        "send repo", "send repos", "share repo", "need repo", "want repo", "give repo",
+        "repos chahiye", "repos please", "repo list", "list chahiye", "list please",
+        "repo link", "link repo", "repo kit", "github link", "github chahiye",
+        "all repos", "saare repo", "sab repo", "names please", "naam bhejo",
+        "setup chahiye", "guide chahiye", "prompt chahiye", "prompts chahiye",
+      ],
+      // ALSO_DEFAULT ko bhi dobara likhna padta hai (rule.also replace karta hai, jodta
+      // nahi, aur RULES us const se PEHLE define hota hai to spread bhi nahi chalega).
+      // Ye sab genericMatch se chalte hain, jo media dekhta hai — khaali media tak chup.
+      // Spelling ki galtiyan jaan-boojh ke: "repo" chhota shabd hai, log jaldi me tod dete hain.
+      also: ["setup", "kit", "guide", "link", "prompt", "prompts", "skill", "skills",
+             "repos", "github", "git", "opensource", "tools", "list", "names",
+             "rep", "repoo", "reop", "rpeo", "repi"],
+      // Har variant me teen sach hone CHAHIYE: bio link (URL kabhi nahi — comment me
+      // clickable nahi hota), shabd REPO (hub ka search isi se chalega), aur "free".
+      //
+      // ** DM ka zikr KABHI nahi. ** Reference reel ki CTA "DM mein" kehti hai, par token
+      // me instagram_manage_messages hai hi nahi — bot DM bhej sakta hi nahi, to wo wada
+      // jhooth hota. ep06 ki apni CTA bhi isi wajah se "Comment REPO" + bio link hai
+      // (STATUS.md ka decision 1). Folder 3 Dec 2026 ko ep06 se ep07-repo kiya gaya.
+      //
+      // ** Site par ep07 (repo) ka page abhi BANA NAHI hai. ** Reply "search REPO" kehta hai, to
+      // post se pehle AIVNORA/SITE/build.js ke KITS me `repo` daalna hai (en + hi dono),
+      // warna bio link par dhoondhne ko kuch nahi milega aur reply jhooth ho jayega.
+      reply: [
+        (u) => `@${u} it's live 🙌 tap the link in my bio and search REPO — all 8 repos with setup, free.`,
+        (u) => `@${u} it's live 🙌 the link in my bio has it — search REPO for all 8 open-source tools, free.`,
+        (u) => `@${u} yours is ready 🙌 open the link in my bio and search REPO — every repo plus how to install it, free.`,
+        (u) => `@${u} here you go 🙌 link in my bio, then search REPO — the full list of 8, free.`,
+        (u) => `@${u} ready for you 🙌 link in my bio, search REPO — all 8 names and their setup, free.`,
+        (u) => `@${u} the link in my bio has your list 🙌 search REPO — 8 open-source tools, free.`,
+        (u) => `@${u} done 🙌 the list is on my bio link — search REPO and all 8 repos are yours, free.`,
+        (u) => `@${u} link in my bio 🙌 search REPO there — every one of the 8 with install steps, free.`,
+        (u) => `@${u} free for you 🙌 tap the link in my bio, search REPO, and all 8 repos are there.`,
+        (u) => `@${u} go to the link in my bio and search REPO 🙌 the complete list of 8, free.`,
+        (u) => `@${u} you'll find it on my bio link 🙌 search REPO — all 8 open-source repos plus setup, free.`,
+        (u) => `@${u} the whole list is free 🙌 link in my bio, search REPO — 8 repos that replace paid tools.`,
+        (u) => `@${u} all 8 are on my bio link 🙌 search REPO — names, GitHub links and what each one needs, free.`,
+        (u) => `@${u} it’s waiting for you 🙌 link in my bio, search REPO — every repo with its install, free.`,
+        (u) => `@${u} sorted 🙌 open the link in my bio and search REPO — the 8 open-source picks, free.`,
+        (u) => `@${u} your list is up 🙌 bio link, search REPO — 8 repos that do what the paid tools do, free.`,
+        (u) => `@${u} take it 🙌 link in my bio, search REPO — all 8 with licences and setup, free.`,
+        (u) => `@${u} there you go 🙌 search REPO on my bio link — the full 8, free, no signup.`,
+        (u) => `@${u} it’s all there 🙌 link in my bio, search REPO — 8 open-source tools and how to run them, free.`,
+        (u) => `@${u} yours now 🙌 bio link, search REPO — 8 repos, every link checked, free.`,
+      ],
+    },
+    {
       // ep05 — INDIA (animated history documentaries, Claude Code se). 1 Dec 2026.
       // Reel ki apni awaaz 70.86s par kehti hai "aur comment mein INDIA likho", isliye
       // keyword INDIA hai aur koi dusra shabd nahi — log wahi likhte hain jo unhone suna.
@@ -861,6 +942,26 @@ async function audit({ brand, days }) {
 // comment hain jinka koi rule nahi, uska naam cheekh ke bolta hai — har run me.
 const MISSING_RULE_MIN = 10;
 
+// Khaali `media` wala rule — har run me cheekhta hai (3 Dec 2026).
+//
+// Rule post se PEHLE likha jata hai, to `media` shuru me khaali hoti hai aur rule poori
+// tarah chup rehta hai. Khatra ye hai ki reel post ho jaye aur id bharna bhool jaye: tab
+// rule maujood hai, dikhta bhi hai, par ek bhi reply nahi jata — aur ye chup-chaap hota
+// hai. 23 Nov ko ep02 ke 292 log isi tarah 4 ghante intezaar karte rahe. Isliye jab tak
+// id na bhari jaye, har run (server par har 10 min) ye box chhapta rahega.
+function emptyMediaWarning(brand) {
+  const open = (RULES[brand] || []).filter((r) => !(r.media || []).length);
+  if (!open.length) return false;
+  console.log(`\n  ================== DHYAN DO ==================`);
+  for (const r of open) {
+    console.log(`  Rule "${r.keyword.toUpperCase()}" ki media id KHAALI hai — ye rule chup hai.`);
+    console.log(`  Reel post ho gayi ho to uski id replyBot.js me daalo, warna keyword`);
+    console.log(`  likhne wale saare log bina reply reh jayenge.`);
+  }
+  console.log(`  ==============================================\n`);
+  return true;
+}
+
 function missingRuleWarning(brand, perMedia) {
   const known = new Set((RULES[brand] || []).flatMap((r) => r.media || []));
   const loud = Object.entries(perMedia)
@@ -878,7 +979,7 @@ function missingRuleWarning(brand, perMedia) {
   return true;
 }
 
-async function run({ brand, live, only, max, gap, emoji, loose, own }) {
+async function run({ brand, live, only, max, gap, emoji, loose, own, keyword }) {
   EMOJI_MODE = !!emoji;
   LOOSE_MODE = !!loose;
   const rules = RULES[brand];
@@ -933,6 +1034,12 @@ async function run({ brand, live, only, max, gap, emoji, loose, own }) {
   // --only: reply text ko ek asli comment pe test karne ke liye. Baaki sab chhoot jaate
   // hain, aur record me bhi sirf yahi jaata hai — baad me baaki ko reply ho sakta hai.
   const onlyUser = (only || "").replace(/^@/, "").toLowerCase();
+  // --keyword <k>: sirf EK campaign/episode ka backlog bhejne ke liye (3 Dec 2026).
+  // Queue, rule, dedup aur gap sab waise ke waise lagte hain — ye `--only` ka
+  // campaign-wala bhai hai, taki ek episode ke 25 log ek saath nipat jaayein aur
+  // 25 alag run (ya ek ad-hoc script, jo 25 Nov ko galat kit bhej chuka tha) ki
+  // zarurat na pade. Filter rule nikalne ke BAAD lagta hai, neeche queue me.
+  const onlyKeyword = (keyword || "").replace(/^#/, "").toLowerCase();
 
   // Jin comments ke neeche HAMARA reply pehle se pada hai (24 Nov 2026).
   //
@@ -977,6 +1084,7 @@ async function run({ brand, live, only, max, gap, emoji, loose, own }) {
     if (c.timestamp && new Date(c.timestamp).getTime() < cutoff) continue;
     const rule = ruleFor(brand, c);
     if (!rule) continue;
+    if (onlyKeyword && rule.keyword.toLowerCase() !== onlyKeyword) continue;
     const pair = `${(c.username || "").toLowerCase()}|${rule.keyword}`;
     if (servedPairs.has(pair)) continue;        // is bande ko is keyword ka reply mil chuka
     servedPairs.add(pair);                      // isi run me uske doosre comment par na jaaye
@@ -1030,6 +1138,7 @@ async function run({ brand, live, only, max, gap, emoji, loose, own }) {
   }
 
   console.log(`  ${comments.length} comments dekhe · ${queue.length} reply baaki (${breakdown})`);
+  emptyMediaWarning(brand);
   if (already.size) console.log(`  ${already.size} ko pehle se reply hai (Instagram se dekha), chhod diye`);
 
   if (!queue.length) {
@@ -1149,6 +1258,70 @@ function listReplied() {
   console.log();
 }
 
+// ---------------------------------------------------------------------------
+// --drafts <file> — HAATH SE likhe jawab, exact comment id par (3 Dec 2026)
+//
+// Sawaal ka jawab rule ke variant se nahi diya ja sakta: "paid chahiye kya" ka
+// jawab kit ka link nahi hai. Pehle aise jawab ad-hoc script se jate the, aur
+// 25 Nov ko us script ne bande ka GALAT comment pakad liya (@ashishrajput_32 +
+// @aadii_darling ko KAHANI ke neeche EDITOR ka text chala gaya). Isliye yahan
+// comment id FILE me likhi jati hai — koi khoj nahi, koi andaza nahi — aur
+// bhejne se pehle Instagram se poocha jata hai ki hamara reply us comment ke
+// neeche pehle se hai ya nahi.
+//
+// File ka shape: [{ id, username, text }]
+//   node replyBot.js --drafts drafts.json            (dry)
+//   node replyBot.js --drafts drafts.json --live
+async function sendDrafts({ file, brand, live, gap }) {
+  const list = JSON.parse(fs.readFileSync(path.resolve(file), "utf8"));
+  if (!Array.isArray(list) || !list.length) throw new Error("drafts file khali hai");
+  for (const d of list) {
+    if (!d || !d.id || !d.text) throw new Error("har draft me id aur text hona chahiye");
+  }
+  const acc = require("./accounts.js").find((a) => a.key === brand) || {};
+  const selfHandle = String(acc.instagramHandle || brand).replace(/^@/, "").toLowerCase();
+  const waitMs = Math.max(1, Number(gap) || 30) * 1000;
+
+  console.log(`\n\n  ${live ? "LIVE" : "DRY RUN"} - DRAFTS - ${list.length} jawab - gap ${waitMs / 1000}s\n`);
+  if (!live) {
+    list.forEach((d, i) => {
+      console.log(`  [dry] ${i + 1}/${list.length}  @${d.username || "?"}  (comment ${d.id})`);
+      console.log(`        -> ${d.text}`);
+    });
+    console.log("\n  Kuch post nahi hua. Bhejne ke liye --live lagao.\n");
+    return;
+  }
+
+  const state = loadState();
+  let done = 0, fail = 0, streak = 0;
+  for (const d of list) {
+    try {
+      if (await alreadyRepliedNow(brand, d.id, selfHandle)) {
+        console.log(`  SKIP  @${d.username} ko reply pehle se hai - chhod diya`);
+        continue;
+      }
+      const id = await postReply(brand, d.id, d.text);
+      state.replied[d.id] = {
+        username: d.username || null, keyword: "(haath se)",
+        repliedAt: new Date().toISOString(), replyId: id,
+        comment: "(sawaal - draft se jawab)", reply: d.text,
+      };
+      saveState(state);
+      try { touchLock(); } catch {}
+      console.log(`  OK ${++done}/${list.length}  @${d.username}`);
+      console.log(`        bheja  : ${d.text}`);
+      streak = 0;
+    } catch (e) {
+      fail++;
+      console.log(`  FAIL @${d.username}: ${e.message}`);
+      // Teen lagataar fail = Instagram ne haath rok diya, run khatam (24 Nov ka rule).
+      if (++streak >= 3) { console.log("\n  Teen lagataar fail - ruk gaya.\n"); break; }
+    }
+    await new Promise((r) => setTimeout(r, waitMs));
+  }
+  console.log(`\n  Ho gaya - ${done} gaye, ${fail} fail.\n`);
+}
+
 if (require.main === module) {
   const argv = process.argv.slice(2);
   if (argv[0] === "list") { listReplied(); process.exit(0); }
@@ -1157,6 +1330,17 @@ if (require.main === module) {
     audit({
       brand: bIdx > -1 ? argv[bIdx + 1] : "aivnora",
       days: dIdx > -1 ? Number(argv[dIdx + 1]) || null : null,
+    }).catch((e) => { console.error("  " + e.message); process.exit(1); });
+    return;
+  }
+  const draftsIdx = argv.indexOf("--drafts");
+  if (draftsIdx > -1) {
+    const bIdx = argv.indexOf("--brand"), gIdx = argv.indexOf("--gap");
+    sendDrafts({
+      file: argv[draftsIdx + 1],
+      brand: bIdx > -1 ? argv[bIdx + 1] : "aivnora",
+      live: argv.includes("--live"),
+      gap: gIdx > -1 ? argv[gIdx + 1] : null,
     }).catch((e) => { console.error("  " + e.message); process.exit(1); });
     return;
   }
@@ -1176,6 +1360,7 @@ if (require.main === module) {
     // owner ne di: reel ke comment section me har "Game" ke neeche jawab dikhna
     // chahiye. Queue, rule aur dedup sab waise ke waise lagte hain.
     own: argv.includes("--own"),
+    keyword: (() => { const i = argv.indexOf("--keyword"); return i > -1 ? argv[i + 1] : null; })(),
     gap: (() => { const i = argv.indexOf("--gap"); return i > -1 ? argv[i + 1] : null; })(),
   }).catch((e) => { console.error("  " + e.message); process.exit(1); });
 }
