@@ -1,37 +1,28 @@
+# AIVNORA comment reply bot — GitHub Actions runner.
+#
+# Kyun: replyBot.js ghar ki machine par pm2 ke neeche har 3 minute chalta hai. Machine band
+# ho to reply rukte hain aur log keyword likh ke intezaar karte rehte hain — 23 Nov 2026 ko
+# ep02 par 292 log aise hi baithe the. Ye workflow wahi bot cloud me chalata hai, wahi code.
+#
+# State file ki zarurat NAHI hai: "dobara reply nahi" wala check Instagram se hota hai
+# (replyBot.js me `already` set), editor-replies.json sirf record hai.
+#
+# DHYAN: ghar ki machine aur ye, dono ek saath mat chalao — 24 Nov 2026 ka spam block
+# dohraav se hi aaya tha. Yahan chalane se pehle ghar par: pm2 stop ig-poster
+
 name: reply-bot
 
-# 3 Dec 2026, doosra pass — asli bimari `schedule` hi hai.
-#
-# Subah chain hata ke `*/10` cron lagaya gaya. File theek thi, workflow active
-# tha, cron sahi likha tha — phir bhi 2 ghante 45 minute me GitHub ne **ek bhi**
-# scheduled run fire nahi kiya (naapa gaya: 06:39 UTC ke baad sirf do
-# workflow_dispatch). GitHub scheduled workflow ki koi guarantee nahi deta aur
-# load me inhe chhod deta hai; `*/10` jaisa high-frequency cron sabse pehle
-# chhoota hai kyunki wo hamesha 00/10/20 wale sabse bheed wale minute maangta hai.
-#
-# To ab fix do taraf se hai, aur dono muft hain (repo public hai = unlimited minutes):
-#
-# 1. CRON OFFSET — 4,19,34,49. Ghante ke bheed wale minute (00/15/30/45) chhod
-#    diye, jahan poori duniya ka cron ek saath khada hota hai.
-#
-# 2. LAMBA LOOP — ek run ab ~50 minute chalta hai, 9 nahi. Yahi asli bachaav
-#    hai: pehle ek tick drop hone ka matlab tha 10 minute ka poora chhed; ab
-#    ghante ke 4 tick me se KOI EK bhi lag jaye to bot ~50 minute zinda rehta
-#    hai. Drop hona ab mayne nahi rakhta.
-#
-# `concurrency` + `cancel-in-progress: false` do run ko overlap nahi karne deta.
-# Chalu run ke doran aaya tick khud GitHub cancel kar deta hai — wo cancel log me
-# dikhega, ghabrane ki baat nahi, kaam wala run chal raha hota hai.
-#
-# Pakka-pakka chahiye to `schedule` ka bharosa bhi hata sakte hain: ek PAT
-# secret (DISPATCH_PAT, Actions: write) daal do aur run khatam hote hi khud
-# agla run dispatch kar lega. GITHUB_TOKEN se ye nahi hota — GitHub uske
-# trigger kiye event se naya run chalne hi nahi deta.
 on:
-  workflow_dispatch:
   schedule:
-    - cron: "4,19,34,49 * * * *"
+    # 27 Nov 2026: SIRF cron par bharosa nahi kiya ja sakta. Pehle `*/5` tha aur 45 minute
+    # me ek bhi scheduled run nahi chala (billing theek thi, manual run pass tha) — GitHub
+    # ka schedule best-effort hai aur free account par late chalta hai ya drop ho jata hai.
+    # Isliye ab cron sirf job ko JAGATA hai, aur kaam andar ke loop se hota hai (niche).
+    # Har 10 min pe koshish, taki ek fire miss ho to agla jaldi aa jaye.
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
 
+# Ek waqt me ek hi run. Pending run queue me rehta hai, chalta hua kabhi nahi marta.
 concurrency:
   group: reply-bot
   cancel-in-progress: false
@@ -39,49 +30,38 @@ concurrency:
 jobs:
   reply:
     runs-on: ubuntu-latest
-    timeout-minutes: 55
+    timeout-minutes: 65
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: "20"   # 18+ zaroori: bot global fetch use karta hai
+
       - run: npm install --omit=dev --no-audit --no-fund
-      - name: Reply to comments (50 min loop)
+
+      # Andar ka loop: ek run ~55 minute tak har 2 minute par bot chalata hai. Isse ek
+      # scheduled fire bhi poora ghanta cover kar deta hai, aur GitHub ke cron ke late
+      # hone ya drop hone se reply nahi rukte.
+      #
+      # --emoji wahi flag hai jo ghar ka cron deta hai (index.js).
+      # --own (7 Dec 2026, owner): apne brand account (@finteqra, @dukhdaa.app,
+      # @khelparty.app, @guessquizbharat, @shubhambtra) ke comment ko bhi reply. Pehle ye
+      # jaan-boojh ke chhante jate the; owner ne kaha "chahe mera account ho" — ep07 par
+      # wo 6 haath se bhejne pade the, ab apne aap jayenge.
+      # --loose jaan-boojh ke NAHI: bin-maange ek-jaise reply hi spam block ki wajah the.
+      - name: Reply to comments (55 min loop)
         env:
           IG_AIVNORA_ACCESS_TOKEN: ${{ secrets.IG_AIVNORA_ACCESS_TOKEN }}
           IG_AIVNORA_BUSINESS_ID: ${{ secrets.IG_AIVNORA_BUSINESS_ID }}
         run: |
-          END=$(( $(date +%s) + 50*60 ))
+          END=$(( $(date +%s) + 55*60 ))
+          PASS=0
           while [ "$(date +%s)" -lt "$END" ]; do
-            node replyBot.js --live --emoji || echo 'ye pass fail hua, agle pass par try hoga'
+            PASS=$((PASS+1))
+            echo "::group::pass $PASS  ($(date -u +%H:%M:%S) UTC)"
+            node replyBot.js --live --emoji --own || echo "pass $PASS failed, agle pass me try hoga"
+            echo "::endgroup::"
             [ "$(date +%s)" -lt "$END" ] && sleep 120
           done
-          echo done
-
-      # KHUD-DISPATCH — ye `schedule` ko raaste se hata deta hai: run khatam hote
-      # hi khud agla run chalu kar leta hai, to cron fire ho ya na ho bot chalta
-      # rehta hai. 3 Dec ko naapa gaya ki offset cron ka :34 tick bhi fire nahi
-      # hua, isliye asli fix yahi step hai.
-      #
-      # Isko `DISPATCH_PAT` secret chahiye (fine-grained PAT, is repo pe
-      # Actions: Read and write). Secret na ho to step chup se skip ho jata hai
-      # aur workflow pehle ki tarah cron par chalta hai — kuch toota nahi.
-      # `GITHUB_TOKEN` se ye KAAM NAHI KARTA: GitHub uske trigger kiye event se
-      # naya workflow run chalne hi nahi deta (recursion rokne ke liye).
-      # `if: always()` isliye hai ki run fail ya cancel ho to bhi chain na toote.
-      - name: Agla run khud chalu karo (DISPATCH_PAT ho to)
-        if: always()
-        env:
-          PAT: ${{ secrets.DISPATCH_PAT }}
-          REPO: ${{ github.repository }}
-        run: |
-          if [ -z "$PAT" ]; then
-            echo "DISPATCH_PAT nahi hai — khud-dispatch skip. Workflow cron par hi chalega."
-            exit 0
-          fi
-          curl -sS -X POST -o /dev/null -w 'dispatch HTTP %{http_code}\n' \
-            -H "Authorization: Bearer $PAT" \
-            -H "Accept: application/vnd.github+json" \
-            -H "X-GitHub-Api-Version: 2022-11-28" \
-            "https://api.github.com/repos/$REPO/actions/workflows/reply.yml/dispatches" \
-            -d '{"ref":"main"}'
+          echo "$PASS passes done"
