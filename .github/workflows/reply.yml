@@ -18,8 +18,10 @@ on:
     # me ek bhi scheduled run nahi chala (billing theek thi, manual run pass tha) — GitHub
     # ka schedule best-effort hai aur free account par late chalta hai ya drop ho jata hai.
     # Isliye ab cron sirf job ko JAGATA hai, aur kaam andar ke loop se hota hai (niche).
-    # Har 10 min pe koshish, taki ek fire miss ho to agla jaldi aa jaye.
-    - cron: "*/10 * * * *"
+    # 3 Dec 2026: `*/10` ka ek bhi tick 45 min me fire nahi hua. Ghante ke bheed wale
+    # minute (00/10/15/30/45) chhod diye — 4,19,34,49 par duniya ka cron kam khada hota
+    # hai. Par asli bachaav neeche ka khud-dispatch step hai, ye cron sirf backup hai.
+    - cron: "4,19,34,49 * * * *"
   workflow_dispatch:
 
 # Ek waqt me ek hi run. Pending run queue me rehta hai, chalta hua kabhi nahi marta.
@@ -65,3 +67,36 @@ jobs:
             [ "$(date +%s)" -lt "$END" ] && sleep 120
           done
           echo "$PASS passes done"
+
+      # KHUD-DISPATCH — asli chain yahi hai: run khatam hote hi khud agla run chalu kar
+      # leta hai, to GitHub ka cron fire ho ya na ho, bot chalta rehta hai.
+      #
+      # 7 Dec 2026: ye step GALTI SE HAT GAYA tha. `--own` flag jodte waqt poori reply.yml
+      # ghar ki purani copy se overwrite ho gayi (commit 092c111), jisme ye step nahi tha.
+      # Natija: 11:30 UTC ka run — pehla run jisne naya yml checkout kiya — chain ka aakhri
+      # run ban gaya. 12:26 se 15:17 UTC tak ek bhi run nahi chala, `*/10` cron ka koi tick
+      # fire nahi hua, aur 17 log (4 SKILL, 2 REPO, 5 KAHANI, 4 EDITOR, 1 GAME, 1 INDIA)
+      # keyword likh ke 3 ghante baithe rahe. Is step ko dobara HATANA MAT.
+      #
+      # `DISPATCH_PAT` secret chahiye (fine-grained PAT, is repo pe Actions: Read and
+      # write) — 3 Dec 2026 se repo me maujood hai. Secret na ho to step chup se skip
+      # ho jata hai aur workflow cron par chalta hai; kuch toota nahi.
+      # `GITHUB_TOKEN` se ye KAAM NAHI KARTA: GitHub uske trigger kiye event se naya
+      # workflow run chalne hi nahi deta (recursion rokne ke liye).
+      # `if: always()` isliye hai ki run fail ya cancel ho to bhi chain na toote.
+      - name: Agla run khud chalu karo (DISPATCH_PAT ho to)
+        if: always()
+        env:
+          PAT: ${{ secrets.DISPATCH_PAT }}
+          REPO: ${{ github.repository }}
+        run: |
+          if [ -z "$PAT" ]; then
+            echo "DISPATCH_PAT nahi hai — khud-dispatch skip. Workflow cron par hi chalega."
+            exit 0
+          fi
+          curl -sS -X POST -o /dev/null -w 'dispatch HTTP %{http_code}\n' \
+            -H "Authorization: Bearer $PAT" \
+            -H "Accept: application/vnd.github+json" \
+            -H "X-GitHub-Api-Version: 2022-11-28" \
+            "https://api.github.com/repos/$REPO/actions/workflows/reply.yml/dispatches" \
+            -d '{"ref":"main"}'
