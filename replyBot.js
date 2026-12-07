@@ -487,8 +487,33 @@ const RULES = {
       // to spread karne par "Cannot access before initialization" aata hai. Poori list likhi hai.
       also: ["setup", "kit", "guide", "link", "prompt", "prompts", "skill", "skills",
              "editing", "editor", "editr", "edit", "editorial", "edtr"],
-      reply: (user) =>
-        `@${user} kit is live 🙌 tap the link in my bio, your EDITOR kit is right there`,
+      // 7 Dec 2026: pehle yahan EK hi line thi, yaani har bande ko bilkul same reply —
+      // wahi cheez 24 Nov ko spam block ki wajah bani thi. Ab 20 variant (CLAUDE.md ka
+      // rule). Har variant me teen sach: bio link (URL kabhi nahi — comment me clickable
+      // nahi hota), shabd EDITOR (site ka search isi se chalta hai, build.js keywords:
+      // ["EDITOR"]) aur "free". Kit = 5 step + 10 copy-paste prompts, koi download nahi.
+      reply: [
+        (u) => `@${u} kit is live 🙌 tap the link in my bio, your EDITOR kit is right there, free.`,
+        (u) => `@${u} it's live 🙌 link in my bio, search EDITOR — the 5 steps and all 10 prompts, free.`,
+        (u) => `@${u} yours is ready 🙌 open the link in my bio and search EDITOR — the whole setup, free.`,
+        (u) => `@${u} here you go 🙌 link in my bio, then search EDITOR — 5 steps, 10 copy-paste prompts, free.`,
+        (u) => `@${u} ready for you 🙌 bio link, search EDITOR — empty folder to finished reel, free.`,
+        (u) => `@${u} the link in my bio has your kit 🙌 search EDITOR — every prompt in order, free.`,
+        (u) => `@${u} done 🙌 it's on my bio link — search EDITOR and the full setup is yours, free.`,
+        (u) => `@${u} link in my bio 🙌 search EDITOR there — the 5 steps and every official link, free.`,
+        (u) => `@${u} free for you 🙌 tap the link in my bio, search EDITOR, the whole guide is there.`,
+        (u) => `@${u} go to the link in my bio and search EDITOR 🙌 10 copy-paste prompts, free.`,
+        (u) => `@${u} you'll find it on my bio link 🙌 search EDITOR — the AI editing setup, free.`,
+        (u) => `@${u} the whole kit is free 🙌 link in my bio, search EDITOR — 5 steps to a finished reel.`,
+        (u) => `@${u} it's all there 🙌 bio link, search EDITOR — prompts, steps and the tool links, free.`,
+        (u) => `@${u} sorted 🙌 open the link in my bio and search EDITOR — the complete setup, free.`,
+        (u) => `@${u} take it 🙌 link in my bio, search EDITOR — 10 prompts in the order you need them, free.`,
+        (u) => `@${u} your kit is up 🙌 bio link, search EDITOR — from empty folder to reel, free.`,
+        (u) => `@${u} there you go 🙌 search EDITOR on my bio link — every step and prompt, free.`,
+        (u) => `@${u} it's waiting for you 🙌 link in my bio, search EDITOR — the full editing setup, free.`,
+        (u) => `@${u} yours now 🙌 bio link, search EDITOR — 5 steps, 10 prompts, nothing to pay.`,
+        (u) => `@${u} all set 🙌 tap the link in my bio and search EDITOR — the whole thing, free.`,
+      ],
     },
   ],
 };
