@@ -68,6 +68,69 @@ const MEDIA_TO_SCAN = 10;      // kitni recent posts dekhni hain
 const RULES = {
   aivnora: [
     {
+      // ep08 - ANIMATE (7 free Claude Code animation skills, 9 Dec 2026).
+      // Reel ki CTA: "Comment karo ANIMATE, follow karo AIVNORA - link DM kar doonga."
+      //
+      // Media ID 9 Dec 2026 ko bhar diya gaya (reel publish hone ke baad, Graph API se).
+      // `strict: true` hai: "animate" tabhi chalta hai jab comment ISI post par ho AUR chhoti
+      // maang ho (<=3 shabd, koi "?" nahi) - yaani akela "Animate" / "Animate please".
+      //
+      // Site ka page 9 Dec 2026 ko ban gaya: aivnora.web.app/animate.html (hi/animate.html bhi),
+      // hub par keyword ANIMATE. Yaani "search ANIMATE" sach hai - PAR page LIVE hona chahiye
+      // (node AIVNORA/SITE/publish.js) REEL POST KARNE SE PEHLE.
+      //
+      // ** DM ka zikr KABHI nahi - token me instagram_manage_messages hai hi nahi. **
+      // Reel khud DM ka waada karti hai; wo DM owner ko HAATH SE bhejni padegi. Bot sirf
+      // public reply kar sakta hai, aur wo bio link par bhejta hai.
+      keyword: "animate",
+      strict: true,
+      media: ["17980902602934972"],   // ep08 — instagram.com/reel/DguytoYpc6m/ (9 Dec 2026)
+      extra: [/एनिमेट/, /एनीमेशन/, /एनिमेशन/],
+      // PHRASE_DEFAULT poora dobara likhna padta hai - `rule.phrases` replace karta hai, jodta nahi.
+      phrases: [
+        "link please", "please link", "link plz", "link pls", "link do", "link dedo", "link bhejo",
+        "link send", "send link", "send the link", "share link", "drop link", "drop the link",
+        "link chahiye", "link kaha", "link kahan", "need link", "want link", "give link",
+        "give me", "give me link", "give me the link", "kit please", "kit do", "kit chahiye",
+        "send kit", "kit bhejo", "setup please", "setup bhejo", "guide please",
+        "animate please", "animate plz", "animation chahiye", "animation please",
+        "animation link", "animate link", "animation skills", "animate skills",
+        "saari skills", "sab skills", "all skills", "all 7", "saaton skills",
+        "skills chahiye", "skills please", "skills do", "skills bhejo", "send skills",
+        "repo link", "repo chahiye", "github link", "github chahiye",
+        "setup chahiye", "guide chahiye", "minecraft skill", "kurzgesagt skill",
+      ],
+      // ALSO_DEFAULT bhi dobara likhna padta hai (`rule.also` replace karta hai, jodta nahi).
+      // Ye sab genericMatch se chalte hain, jo media dekhta hai - yaani sirf ep08 ki post par.
+      also: ["animate", "animation", "animations", "animated", "anime8", "animte", "animat",
+             "aminate", "animatee", "skills", "skill", "setup", "kit", "guide", "link",
+             "repo", "repos", "github", "git", "minecraft", "kurzgesagt", "voxel"],
+      // Har variant me teen sach: bio link (URL kabhi nahi - comment me clickable nahi hota),
+      // shabd ANIMATE (hub ka search isi se chalega), aur "free".
+      reply: [
+        (u) => `@${u} it's live 🙌 tap the link in my bio and search ANIMATE — all 7 animation skills, free.`,
+        (u) => `@${u} it's live 🙌 the link in my bio has it — search ANIMATE for all 7 skills and the install.`,
+        (u) => `@${u} yours is ready 🙌 open the link in my bio and search ANIMATE — every one of the 7, free.`,
+        (u) => `@${u} here you go 🙌 link in my bio, then search ANIMATE — both repos and all 7 commands, free.`,
+        (u) => `@${u} ready for you 🙌 link in my bio, search ANIMATE — the 7 skills and the 3-minute install.`,
+        (u) => `@${u} the link in my bio has your kit 🙌 search ANIMATE — 7 Claude Code animation skills, free.`,
+        (u) => `@${u} done 🙌 it's on my bio link — search ANIMATE and all 7 commands are yours, free.`,
+        (u) => `@${u} link in my bio 🙌 search ANIMATE there — the two repos, the 7 skills, the setup.`,
+        (u) => `@${u} free for you 🙌 tap the link in my bio, search ANIMATE, all 7 skills are there.`,
+        (u) => `@${u} go to the link in my bio and search ANIMATE 🙌 7 Claude Code skills, MIT, free.`,
+        (u) => `@${u} you'll find it on my bio link 🙌 search ANIMATE — 7 skills that animate anything, free.`,
+        (u) => `@${u} the whole thing is free 🙌 link in my bio, search ANIMATE — 7 skills and the install.`,
+        (u) => `@${u} sorted 🙌 bio link, search ANIMATE — /minecraft, /stick-figure and 5 more, free.`,
+        (u) => `@${u} all 7 are on my bio link 🙌 search ANIMATE — both GitHub repos are MIT, free.`,
+        (u) => `@${u} grab it from my bio link 🙌 search ANIMATE — what each command makes and how to install.`,
+        (u) => `@${u} it's waiting on my bio link 🙌 search ANIMATE — 7 commands, two free repos.`,
+        (u) => `@${u} yes 🙌 link in my bio, search ANIMATE — all 7 animation skills with the setup, free.`,
+        (u) => `@${u} on it 🙌 open my bio link and search ANIMATE — the 7 skills and what each one needs.`,
+        (u) => `@${u} there you go 🙌 bio link, search ANIMATE — 7 free Claude Code skills, MIT licensed.`,
+        (u) => `@${u} everything's on my bio link 🙌 search ANIMATE — 7 commands, free, nothing to sign up for.`,
+      ],
+    },
+    {
       // ep06 — SKILL (youtube-agent-skill: 11 free MIT Claude skills jo poora YouTube channel
       // chalati hain). Reel 3 Dec 2026 14:30 UTC ko live hui — instagram.com/reel/DgfWOA9pVPf/.
       // Repo ka folder ep06-skills hai (3 Dec ko ep07-skills se badla gaya), kyunki Instagram aur
